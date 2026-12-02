@@ -1,126 +1,69 @@
 # FlowProject
 
-A collaborative project manager built with **object-oriented PHP** and **MySQL / MariaDB**: projects, Kanban task board, subtasks, images, links, live chat and a site administration area.
+Gestionnaire de projets collaboratif en PHP et MySQL : tableau kanban, sous-tâches, images, liens partagés, chat de projet, équipes et administration.
 
-> The site name, logo and icon can be changed from the admin area (*Appearance* tab).
+## Fonctionnalités
 
-## Features
+- Projets privés ou publics (lecture seule pour les utilisateurs connectés), bannières de projet
+- Tableau kanban avec déplacement des tâches, sous-tâches et images
+- Membres et rôles (gestionnaire, membre), ajout par e-mail ou pseudo
+- Chat de projet et liens importants
+- Administration : utilisateurs, projets, annonces, apparence du site, mode maintenance
+- Thèmes clair, sombre et saisonniers (Noël, Halloween, Pâques)
+- CGU, politique de confidentialité et avis cookies
 
-- **Projects** with members and project roles (`manager`, `membre`); access depends on project membership.
-- **Kanban board** (To do / In progress / Done) with drag and drop on the whole card (mouse and touch).
-- **Tasks**: assignment, "Take it" / "Release", subtasks with progress, attached images.
-- **Important links** per project.
-- **Project chat** with history, profile pictures, and deletion of your own messages (managers can delete any message).
-- **Live updates** of the project page (tasks, members, links, chat) without reloading.
-- **Profile**: picture, avatar colour, password change, account deletion.
-- **Themes**: light, dark, or automatic based on the system setting.
-- **Administration**: dashboard, users, projects, site appearance (name, logo, icon).
+## Thème Noël (vidéo de cheminée)
 
-## Requirements
+Le thème Noël peut afficher une vidéo en boucle. Les fichiers ne sont pas fournis dans le dépôt, car leur licence est propre à leur auteur. Placez-les vous-même :
 
-| Item | Version / detail |
-|---|---|
-| PHP | 8.0 or later |
-| PHP extensions | `pdo_mysql`, `mbstring`, `gd` (with WebP support); `exif` recommended |
-| Database | MySQL 8 or MariaDB 10.4+ |
-| Web server | Apache with `mod_rewrite` (web root: the `public/` folder) |
+- `public/assets/themes/noel/fireplace.mp4` : vidéo muette, 10 Mo maximum de préférence
+- `public/assets/themes/noel/fireplace.jpg` : image fixe de secours
 
-## Automatic installation (Debian / Ubuntu)
+Sans ces fichiers, le thème garde ses couleurs sans vidéo. La vidéo ne se lance pas automatiquement sur petit écran, en mode économie de données ou si le système demande de réduire les animations ; un bouton permet de la mettre en pause ou de la lancer.
 
-```bash
-sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/zelriano36/flowproject.git
-cd flowproject
-sudo ./install.sh                 # or: sudo ./install.sh your-domain.com
-```
+## Structure du projet
 
-The script:
-
-1. installs Apache, PHP (with GD), MariaDB and rsync;
-2. copies the project to `/var/www/flowproject`;
-3. creates the `flowproject` database and a dedicated SQL user (generated password);
-4. imports `sql/schema.sql` (tables and default roles);
-5. writes `config/config.php`;
-6. **asks for the administrator account details** (name, email, password) and adds it to the database;
-7. creates the `storage/` folders (avatars, task images, branding) with the right permissions;
-8. sets PHP upload limits (16 MB per image, 48 MB per request) and configures Apache.
-
-Non-interactive mode:
-
-```bash
-sudo ADMIN_NAME="Admin" ADMIN_EMAIL="admin@example.com" ADMIN_PASS="a-strong-password" ./install.sh
-```
-
-If `ADMIN_PASS` is not set, a random password is generated and shown once.
-
-### Updating
-
-```bash
-cd flowproject
-git pull
-sudo ./install.sh
-```
-
-The database, `config/config.php` and the `storage/` folder are left untouched.
-
-## Manual installation (WAMP, XAMPP, existing server)
-
-1. Copy the project into your web folder (e.g. `C:\wamp64\www\flowproject`).
-2. Create the database:
-   ```sql
-   CREATE DATABASE flowproject CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-3. Import `sql/schema.sql` (phpMyAdmin > Import, or `mysql -u root -p flowproject < sql/schema.sql`).
-4. Copy `config/config.example.php` to `config/config.php` and fill in your database settings:
-   ```php
-   return [
-       'db' => [
-           'host' => 'localhost',
-           'name' => 'flowproject',
-           'user' => 'root',
-           'pass' => '',
-       ],
-   ];
-   ```
-5. Create the folders `storage/avatars`, `storage/task_images` and `storage/branding` (writable by the web server).
-6. Open `http://localhost/flowproject/public/`.
-7. Create an account on the sign-up page, then promote it to administrator:
-   ```sql
-   UPDATE `user` SET role_id = (SELECT id FROM `role` WHERE name = 'admin') WHERE email = 'you@example.com';
-   ```
-
-### Image upload limits
-
-In the `php.ini` used by Apache (check with `phpinfo()`), then restart the services:
-
-```ini
-upload_max_filesize = 16M
-post_max_size = 48M
-memory_limit = 256M
-```
-
-Alternatively, these values can be set in `public/.htaccess` with `php_value` (PHP running as an Apache module).
-
-## Project structure
-
-```
+```text
 flowproject/
-├── config/          Configuration (config.php is not versioned)
-├── includes/        Bootstrap, header/footer, helper functions
-├── public/          Web root: pages, chat API, assets (css, js)
-├── sql/schema.sql   Database schema and default data
-├── src/             Classes (User, Project, Task, Subtask, TaskImage, ProjectLink, ProjectMessage, SiteSetting...)
-├── storage/         Uploaded files (outside the public folder, not versioned)
-└── install.sh       Automatic installation for Debian / Ubuntu
+├── config/        Configuration (config.php n'est pas versionné)
+├── includes/      Initialisation, en-tête et pied de page, fonctions utilitaires
+├── public/        Racine web : pages, API du chat, ressources (css, js)
+├── sql/           schema.sql : schéma de la base et données par défaut
+├── src/           Classes (User, Project, Task, Subtask, TaskImage, ProjectLink,
+│                  ProjectMessage, SiteSetting...)
+├── storage/       Fichiers envoyés (hors du dossier public, non versionnés)
+└── install.sh     Installation automatique pour Debian / Ubuntu
 ```
 
-## Security
+## Installation
 
-- Passwords hashed with `password_hash`, PDO prepared statements, CSRF tokens on forms.
-- Uploaded files are checked (real type, size, dimensions) and re-encoded; they are stored outside `public/` and served by scripts that check permissions.
-- Never commit `config/config.php` or database exports containing user accounts.
-- For public use, put the site behind HTTPS (for example with Certbot).
+Installation automatique (Debian / Ubuntu) : lancez `install.sh`.
 
-## License
+Installation manuelle :
 
-To be defined.
+1. PHP 8 avec les extensions PDO MySQL et GD, et un serveur MySQL ou MariaDB.
+2. Créez une base et importez `sql/schema.sql`.
+3. Copiez le fichier de configuration d'exemple vers `config/config.php` et renseignez la base.
+4. Dirigez la racine web du serveur vers le dossier `public/`.
+5. Donnez les droits d'écriture au dossier `storage/`.
+6. Si besoin, augmentez `upload_max_filesize`, `post_max_size` et `memory_limit` pour les images.
+
+## Sécurité
+
+- Mots de passe hachés avec `password_hash`, requêtes préparées PDO, jetons CSRF sur les formulaires.
+- Politique de sécurité du contenu (CSP) restrictive : pas de script ni de style en ligne, pas de ressource externe.
+- Les fichiers envoyés sont contrôlés (type réel, taille, dimensions) et ré-encodés ; ils sont stockés hors du dossier public.
+- Les administrateurs n'ont pas accès au contenu des projets dont ils ne sont pas membres.
+- Ne publiez jamais `config/config.php` ni d'export de base contenant des comptes utilisateurs.
+- Pour un usage public, placez le site derrière HTTPS (par exemple avec Certbot).
+
+## Vie privée et cookies
+
+Le site n'utilise qu'un cookie de session, nécessaire à la connexion, et mémorise le thème choisi dans le navigateur. Aucun suivi publicitaire ni outil de mesure d'audience. Voir les pages CGU et Confidentialité du site.
+
+## Licence
+
+FlowProject est distribué sous licence [GNU AGPL-3.0](LICENSE).
+Copyright (C) 2026 VOTRE NOM OU PSEUDO.
+
+Si vous hébergez une version modifiée de ce logiciel, la licence vous oblige à proposer le code source de votre version aux utilisateurs de votre service. Les contenus tiers (images, vidéos) gardent leur propre licence.

@@ -1,4 +1,9 @@
 <?php
+/**
+ * FlowProject - gestionnaire de projets collaboratif.
+ * Copyright (C) 2026 Zelriano36
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 $key = $_GET['f'] ?? '';
 if (!in_array($key, ['logo', 'favicon'], true)) {
     http_response_code(404);

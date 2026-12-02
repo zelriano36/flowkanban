@@ -1,4 +1,9 @@
 <?php
+/**
+ * FlowProject - gestionnaire de projets collaboratif.
+ * Copyright (C) 2026 Zelriano36
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 session_write_close();   // libère le verrou de session : les images se chargent en parallèle

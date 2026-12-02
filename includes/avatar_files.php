@@ -1,4 +1,9 @@
 <?php
+/**
+ * FlowProject - gestionnaire de projets collaboratif.
+ * Copyright (C) 2026 Zelriano36
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_SIZE = 256;
 

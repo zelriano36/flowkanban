@@ -1,4 +1,9 @@
 <?php
+/**
+ * FlowProject - gestionnaire de projets collaboratif.
+ * Copyright (C) 2026 Zelriano36
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 spl_autoload_register(function (string $class) {
     $file = __DIR__ . '/../src/' . $class . '.php';
     if (is_file($file)) require $file;

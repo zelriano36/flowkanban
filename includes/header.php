@@ -1,4 +1,9 @@
 <?php
+/**
+ * FlowProject - gestionnaire de projets collaboratif.
+ * Copyright (C) 2026 Zelriano36
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 $user = current_user();
 require_once __DIR__ . '/admin.php';
 $assets     = dirname(__DIR__) . '/public/assets';
