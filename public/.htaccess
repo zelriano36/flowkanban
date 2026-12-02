@@ -8,3 +8,18 @@
     php_value post_max_size 48M
     php_value memory_limit 256M
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /page.php devient /page (GET/HEAD seulement, sauf fichiers techniques)
+    RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s+\S+\.php([?#]\S*)?\s+HTTP/ [NC]
+    RewriteCond %{REQUEST_URI} !/(chat_api|site_asset|task_image|avatar|debug)\.php$ [NC]
+    RewriteRule ^(.+)\.php$ $1 [R=301,L,QSA]
+
+    # /page est servi par page.php, sans redirection
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+)$ $1.php [L]
+</IfModule>

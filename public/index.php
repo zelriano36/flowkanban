@@ -17,13 +17,13 @@ include __DIR__ . '/../includes/header.php';
     <section class="hero">
         <h1>Organisez vos projets en équipe</h1>
         <p>Créez des projets, invitez des membres et déplacez vos tâches d'un geste.</p>
-        <a class="btn" href="register.php">Créer un compte</a>
-        <a class="btn secondary" href="login.php">Se connecter</a>
+        <a class="btn" href="register">Créer un compte</a>
+        <a class="btn secondary" href="login">Se connecter</a>
     </section>
 <?php else: ?>
     <div class="page-head">
         <h2>Mes projets</h2>
-        <a class="btn" href="project_new.php">+ Nouveau projet</a>
+        <a class="btn" href="project_new">+ Nouveau projet</a>
     </div>
 
     <?php if (!$projects): ?>
@@ -31,7 +31,7 @@ include __DIR__ . '/../includes/header.php';
     <?php else: ?>
     <div class="grid">
         <?php foreach ($projects as $p): ?>
-        <a class="card project-card" href="project.php?id=<?= (int)$p['id'] ?>">
+        <a class="card project-card" href="project?id=<?= (int)$p['id'] ?>">
             <h3><?= e($p['name']) ?></h3>
             <p><?= e(mb_strimwidth((string)$p['description'], 0, 90, '…')) ?></p>
             <progress max="<?= max(1, (int)$p['total']) ?>" value="<?= (int)$p['done'] ?>"></progress>
@@ -52,7 +52,7 @@ include __DIR__ . '/../includes/header.php';
             <?php foreach ($tasks as $t): ?>
             <li>
                 <span><strong><?= e($t['name']) ?></strong><br>
-                    <a href="project.php?id=<?= (int)$t['project_id'] ?>"><?= e($t['project_name']) ?></a></span>
+                    <a href="project?id=<?= (int)$t['project_id'] ?>"><?= e($t['project_name']) ?></a></span>
                 <span class="badge"><?= e($labels[$t['status']] ?? $t['status']) ?></span>
             </li>
             <?php endforeach; ?>

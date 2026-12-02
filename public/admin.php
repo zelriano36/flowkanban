@@ -38,7 +38,7 @@ include __DIR__ . '/../includes/header.php';
                 <span class="hint"><?= e(substr($u['created_at'], 0, 10)) ?></span></li>
             <?php endforeach; ?>
         </ul>
-        <a href="admin_users.php">Gérer les utilisateurs →</a>
+        <a href="admin_users">Gérer les utilisateurs →</a>
     </div>
     <div class="card">
         <h3>Derniers projets</h3>
@@ -48,7 +48,7 @@ include __DIR__ . '/../includes/header.php';
                 <span class="hint"><?= e(substr($p['created_at'], 0, 10)) ?></span></li>
             <?php endforeach; ?>
         </ul>
-        <a href="admin_projects.php">Gérer les projets →</a>
+        <a href="admin_projects">Gérer les projets →</a>
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

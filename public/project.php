@@ -13,7 +13,7 @@ if (!$project || !$project->isMember($user->getId())) {
 $isManager = $project->isManager($user->getId());
 $isOwner   = $project->isOwner($user->getId());
 $pid  = $project->getId();
-$self = 'project.php?id=' . $pid;
+$self = 'project?id=' . $pid;
 
 function task_of_project(int $taskId, int $pid): ?array
 {
@@ -201,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($isOwner) { flash('Le créateur ne peut pas quitter son projet : supprimez-le ou transférez-le.'); break; }
             if ($project->removeMember($user->getId())) {
                 flash('Vous avez quitté le projet.');
-                header('Location: index.php');
+                header('Location: index');
                 exit;
             }
             flash('Impossible : vous êtes le dernier gestionnaire.');
@@ -221,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             TaskImage::purgeFilesForProject($pid);
             $project->delete();
             flash('Projet supprimé.');
-            header('Location: index.php');
+            header('Location: index');
             exit;
     }
     header('Location: ' . $redirect);

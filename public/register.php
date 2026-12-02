@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($user) {
             login_user($user);
             flash('Compte créé, bienvenue !');
-            header('Location: index.php');
+            header('Location: index');
             exit;
         }
         $errors[] = 'Cet email est déjà utilisé.';
@@ -48,6 +48,6 @@ include __DIR__ . '/../includes/header.php';
         <input type="password" id="password2" name="password2" required>
         <p><button type="submit">Créer mon compte</button></p>
     </form>
-    <p>Déjà inscrit ? <a href="login.php">Connexion</a></p>
+    <p>Déjà inscrit ? <a href="login">Connexion</a></p>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

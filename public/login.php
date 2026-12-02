@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../includes/bootstrap.php';
 
-if (current_user()) { header('Location: index.php'); exit; }
+if (current_user()) { header('Location: index'); exit; }
 
 $error = '';
 $email = '';
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($user) {
             unset($_SESSION['login_tries'], $_SESSION['login_last']);
             login_user($user);
-            header('Location: index.php');
+            header('Location: index');
             exit;
         }
         $_SESSION['login_tries'] = $tries + 1;
@@ -46,6 +46,6 @@ include __DIR__ . '/../includes/header.php';
         <input type="password" id="password" name="password" required>
         <p><button type="submit">Se connecter</button></p>
     </form>
-    <p>Pas de compte ? <a href="register.php">Inscription</a></p>
+    <p>Pas de compte ? <a href="register">Inscription</a></p>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

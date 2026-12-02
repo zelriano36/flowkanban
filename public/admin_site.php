@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     flash(implode(' ', $msgs));
-    header('Location: admin_site.php');
+    header('Location: admin_site');
     exit;
 }
 
@@ -37,7 +37,7 @@ $pageTitle = 'Apparence du site';
 include __DIR__ . '/../includes/header.php';
 ?>
 <h2>Administration</h2>
-<?php admin_tabs('admin_site.php'); ?>
+<?php admin_tabs('admin_site'); ?>
 
 <div class="card">
     <h3>Apparence du site</h3>

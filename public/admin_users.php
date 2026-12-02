@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (PDOException $ex) {
         flash('Opération impossible : l\'utilisateur est lié à d\'autres données.');
     }
-    header('Location: admin_users.php' . (isset($_GET['q']) ? '?q=' . urlencode($_GET['q']) : ''));
+    header('Location: admin_users' . (isset($_GET['q']) ? '?q=' . urlencode($_GET['q']) : ''));
     exit;
 }
 

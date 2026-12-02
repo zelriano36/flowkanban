@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $project = Project::create($name, $description, $user->getId());
         flash('Projet créé.');
-        header('Location: project.php?id=' . $project->getId());
+        header('Location: project?id=' . $project->getId());
         exit;
     }
 }

@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
         }
     }
-    header('Location: admin_projects.php');
+    header('Location: admin_projects');
     exit;
 }
 
@@ -95,7 +95,7 @@ include __DIR__ . '/../includes/header.php';
             <td><?= e(substr($p['created_at'], 0, 10)) ?></td>
             <td class="actions">
                 <?php if ($p['is_member']): ?>
-                    <a class="btn secondary small" href="project.php?id=<?= (int)$p['id'] ?>">Ouvrir</a>
+                    <a class="btn secondary small" href="project?id=<?= (int)$p['id'] ?>">Ouvrir</a>
                 <?php else: ?>
                     <form method="post" class="inline" data-confirm="Vous ajouter comme gestionnaire de ce projet ?">
                         <?= csrf_field() ?>

@@ -18,10 +18,25 @@ $siteName = site_name();
     <link rel="stylesheet" href="assets/css/style.css?v=<?= (int)@filemtime($assets . '/css/style.css') ?>">
     <script src="assets/js/theme.js?v=<?= (int)@filemtime($assets . '/js/theme.js') ?>"></script>
     <script src="assets/js/app.js?v=<?= (int)@filemtime($assets . '/js/app.js') ?>" defer></script>
+<?php
+$scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$baseUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+$ogDesc  = 'Gérez vos projets, vos tâches et vos équipes avec un tableau kanban, un chat de projet et des liens partagés.';
+?>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= e($siteName) ?>">
+    <meta property="og:title" content="<?= e($siteName) ?>">
+    <meta property="og:description" content="<?= e($ogDesc) ?>">
+    <meta property="og:url" content="<?= e($scheme . '://' . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?')) ?>">
+    <?php if (branding_has('logo')): ?>
+    <meta property="og:image" content="<?= e($baseUrl . '/' . branding_url('logo')) ?>">
+    <?php endif; ?>
+    <meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#4f46e5">
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" href="index.php">
+    <a class="brand" href="index">
         <?php if (branding_has('logo')): ?>
             <img class="brand-logo" src="<?= e(branding_url('logo')) ?>" alt="">
         <?php else: ?>◆<?php endif; ?>
@@ -29,7 +44,7 @@ $siteName = site_name();
     </a>
     <nav>
         <?php if ($user && is_admin($user->getId())): ?>
-            <a href="admin.php">Admin</a>
+            <a href="admin">Admin</a>
         <?php endif; ?>
         <select id="theme-select" class="theme-select" aria-label="Thème">
             <option value="auto">🖥️ Système</option>
@@ -37,18 +52,18 @@ $siteName = site_name();
             <option value="dark">🌙 Sombre</option>
         </select>
         <?php if ($user): ?>
-            <a class="btn small" href="project_new.php">+ Projet</a>
-            <a class="me" href="profile.php" title="Voir le profil">
+            <a class="btn small" href="project_new">+ Projet</a>
+            <a class="me" href="profile" title="Voir le profil">
                 <?= avatar($user->getName(), $user->getAvatarColor(), '', $user->getId()) ?>
                 <span class="me-label">Voir le profil</span>
             </a>
-            <form method="post" action="logout.php" class="inline">
+            <form method="post" action="logout" class="inline">
                 <?= csrf_field() ?>
                 <button type="submit" class="ghost-btn small">Déconnexion</button>
             </form>
         <?php else: ?>
-            <a href="login.php">Connexion</a>
-            <a class="btn small" href="register.php">Inscription</a>
+            <a href="login">Connexion</a>
+            <a class="btn small" href="register">Inscription</a>
         <?php endif; ?>
     </nav>
 </header>

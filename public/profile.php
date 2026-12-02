@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
             $user->updateProfile($name, $email);
             flash('Profil mis à jour.');
-            header('Location: profile.php');
+            header('Location: profile');
             exit;
         }
     }
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'update_color') {
         $user->setAvatarColor((int)($_POST['color'] ?? 0));
         flash('Couleur mise à jour.');
-        header('Location: profile.php');
+        header('Location: profile');
         exit;
     }
 
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = $err;
         } else {
             flash('Photo de profil mise à jour.');
-            header('Location: profile.php');
+            header('Location: profile');
             exit;
         }
     }
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'delete_avatar') {
         avatar_delete($user->getId());
         flash('Photo de profil supprimée.');
-        header('Location: profile.php');
+        header('Location: profile');
         exit;
     }
 
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user->changePassword($new);
             session_regenerate_id(true);
             flash('Mot de passe modifié.');
-            header('Location: profile.php');
+            header('Location: profile');
             exit;
         }
     }
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             logout_user();
             session_start();
             flash('Votre compte a été supprimé.');
-            header('Location: login.php');
+            header('Location: login');
             exit;
         }
     }
