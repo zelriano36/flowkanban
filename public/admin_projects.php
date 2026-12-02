@@ -94,23 +94,16 @@ include __DIR__ . '/../includes/header.php';
             <td><?= (int)$p['done'] ?>/<?= (int)$p['total'] ?></td>
             <td><?= e(substr($p['created_at'], 0, 10)) ?></td>
             <td class="actions">
-                <?php if ($p['is_member']): ?>
-                    <a class="btn secondary small" href="project?id=<?= (int)$p['id'] ?>">Ouvrir</a>
-                <?php else: ?>
-                    <form method="post" class="inline" data-confirm="Vous ajouter comme gestionnaire de ce projet ?">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="join_project">
-                        <input type="hidden" name="project_id" value="<?= (int)$p['id'] ?>">
-                        <button type="submit" class="secondary small">Rejoindre</button>
-                    </form>
-                <?php endif; ?>
-                <form method="post" class="inline" data-confirm="Supprimer définitivement ce projet et toutes ses tâches ?">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete_project">
-                    <input type="hidden" name="project_id" value="<?= (int)$p['id'] ?>">
-                    <button type="submit" class="danger small">Supprimer</button>
-                </form>
-            </td>
+    <?php if ($p['is_member']): ?>
+        <a class="btn secondary small" href="project?id=<?= (int)$p['id'] ?>">Ouvrir</a>
+    <?php endif; ?>
+    <form method="post" class="inline" data-confirm="Supprimer définitivement ce projet et toutes ses tâches ?">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="delete_project">
+        <input type="hidden" name="project_id" value="<?= (int)$p['id'] ?>">
+        <button type="submit" class="danger small">Supprimer</button>
+    </form>
+</td>
         </tr>
     <?php endforeach; ?>
     </tbody>

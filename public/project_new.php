@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (mb_strlen($description) > 5000) $errors[] = 'Description trop longue.';
 
     if (!$errors) {
+        $visibility = ($_POST['visibility'] ?? '') === 'public' ? 'public' : 'private';
         $project = Project::create($name, $description, $user->getId());
         flash('Projet créé.');
         header('Location: project?id=' . $project->getId());
@@ -33,6 +34,11 @@ include __DIR__ . '/../includes/header.php';
         <input type="text" id="name" name="name" value="<?= e($name) ?>" required>
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="4"><?= e($description) ?></textarea>
+        <label for="visibility">Visibilité</label>
+<select id="visibility" name="visibility">
+    <option value="private">Privé (membres uniquement)</option>
+    <option value="public">Public (lecture seule pour les connectés)</option>
+</select>
         <p><button type="submit">Créer le projet</button></p>
     </form>
 </div>

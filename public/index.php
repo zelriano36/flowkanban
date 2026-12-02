@@ -7,6 +7,7 @@ if ($user) {
     $projects = Project::findForUser($user->getId());
     $tasks    = Task::listForUser($user->getId());
 }
+$publicProjects = $user ? Project::findPublic($user->getId()) : [];
 $labels = ['a_faire' => 'À faire', 'en_cours' => 'En cours', 'terminee' => 'Terminée'];
 $projLabels = ['en_cours' => 'En cours', 'termine' => 'Terminé', 'archive' => 'Archivé'];
 
@@ -32,7 +33,10 @@ include __DIR__ . '/../includes/header.php';
     <div class="grid">
         <?php foreach ($projects as $p): ?>
         <a class="card project-card" href="project?id=<?= (int)$p['id'] ?>">
-            <h3><?= e($p['name']) ?></h3>
+         <?php if ($b = Project::bannerUrlFor((int)$p['id'])): ?>
+    <img class="card-banner" src="<?= e($b) ?>" alt="" loading="lazy">
+<?php endif; ?>   
+        <h3><?= e($p['name']) ?></h3>
             <p><?= e(mb_strimwidth((string)$p['description'], 0, 90, '…')) ?></p>
             <progress max="<?= max(1, (int)$p['total']) ?>" value="<?= (int)$p['done'] ?>"></progress>
             <p><?= (int)$p['done'] ?>/<?= (int)$p['total'] ?> tâches terminées</p>
@@ -40,6 +44,7 @@ include __DIR__ . '/../includes/header.php';
             <span class="badge <?= $p['my_role'] === 'manager' ? 'manager' : '' ?>"><?= e($p['my_role']) ?></span>
         </a>
         <?php endforeach; ?>
+        
     </div>
     <?php endif; ?>
 
@@ -57,6 +62,23 @@ include __DIR__ . '/../includes/header.php';
             </li>
             <?php endforeach; ?>
         </ul>
+        <?php if ($publicProjects): ?>
+    <h2>Projets publics</h2>
+    <div class="grid">
+        <?php foreach ($publicProjects as $p): ?>
+        <a class="card project-card" href="project?id=<?= (int)$p['id'] ?>">
+            <?php if ($b = Project::bannerUrlFor((int)$p['id'])): ?>
+                <img class="card-banner" src="<?= e($b) ?>" alt="" loading="lazy">
+            <?php endif; ?>
+            <h3><?= e($p['name']) ?></h3>
+            <p><?= e(mb_strimwidth((string)$p['description'], 0, 90, '…')) ?></p>
+            <progress max="<?= max(1, (int)$p['total']) ?>" value="<?= (int)$p['done'] ?>"></progress>
+            <p><?= (int)$p['done'] ?>/<?= (int)$p['total'] ?> tâches · par <?= e($p['owner_name']) ?></p>
+            <span class="badge">Public</span>
+        </a>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
         <?php endif; ?>
     </div>
 <?php endif; ?>

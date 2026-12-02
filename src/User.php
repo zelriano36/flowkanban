@@ -65,7 +65,12 @@ class User
         $r = $st->fetch();
         return $r ? self::fromRow($r) : null;
     }
-
+public static function findByName(string $name): array
+{
+    $st = Database::get()->prepare('SELECT * FROM user WHERE name = ?');
+    $st->execute([$name]);
+    return array_map(fn($r) => self::fromRow($r), $st->fetchAll());
+}
     public static function emailTaken(string $email, int $exceptId): bool
     {
         $st = Database::get()->prepare('SELECT 1 FROM user WHERE email = ? AND id <> ?');

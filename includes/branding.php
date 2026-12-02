@@ -73,3 +73,35 @@ function branding_handle_upload(string $key, array $file, int $max, bool $square
     imagedestroy($img);
     return $ok ? null : "Enregistrement impossible (droits d'écriture sur storage/branding ?).";
 }
+function active_announcements(): array
+{
+    try {
+        return Database::get()->query(
+            "SELECT id, message, level FROM announcement WHERE is_active = 1 ORDER BY id DESC LIMIT 3"
+        )->fetchAll();
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+function maintenance_guard(): void
+{
+    if (SiteSetting::get('maintenance', '0') !== '1') return;
+    $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    if (in_array($script, ['login.php', 'logout.php', 'site_asset.php'], true)) return;
+    $u = current_user();
+    if ($u) {
+        require_once __DIR__ . '/admin.php';
+        if (is_admin($u->getId())) return;
+    }
+    http_response_code(503);
+    header('Retry-After: 3600');
+    $msg = SiteSetting::get('maintenance_message', 'Le site est en maintenance. Revenez bientôt.');
+    echo '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">'
+       . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+       . '<title>Maintenance · ' . e(site_name()) . '</title>'
+       . '<link rel="stylesheet" href="assets/css/style.css"></head><body>'
+       . '<main class="container"><div class="card form-card"><h2>🛠 Maintenance</h2><p>'
+       . e($msg) . '</p><p><a href="login">Connexion administrateur</a></p></div></main></body></html>';
+    exit;
+}

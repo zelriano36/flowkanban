@@ -21,11 +21,13 @@ function require_admin()
 
 function admin_tabs(string $active): void
 {
+    $active = preg_replace('/\.php$/', '', $active);
     $tabs = [
-        'admin.php'          => 'Tableau de bord',
-        'admin_users.php'    => 'Utilisateurs',
-        'admin_projects.php' => 'Projets',
-        'admin_site.php'     => 'Apparence',
+        'admin'               => 'Tableau de bord',
+        'admin_users'         => 'Utilisateurs',
+        'admin_projects'      => 'Projets',
+        'admin_announcements' => 'Annonces',
+        'admin_site'          => 'Apparence et réglages',
     ];
     echo '<div class="tabs">';
     foreach ($tabs as $file => $label) {

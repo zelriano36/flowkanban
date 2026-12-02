@@ -327,3 +327,83 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
     .column:last-child [data-move="next"] { display: none; }
 }
 body.is-dragging .board { scroll-snap-type: none; }
+/* Menu Mes projets */
+.dropdown { position: relative; }
+.dropdown > summary { cursor: pointer; list-style: none; padding: 6px 8px; border-radius: 8px; }
+.dropdown > summary::-webkit-details-marker { display: none; }
+.dropdown > summary:hover, .dropdown[open] > summary { background: var(--soft); }
+.dropdown-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; max-width: 80vw; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; z-index: 50; display: flex; flex-direction: column; }
+.dropdown-menu a { padding: 8px 10px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropdown-menu a:hover { background: var(--soft); }
+.dropdown-menu .hint { padding: 8px 10px; }
+@media (max-width: 700px) {
+    .topbar { position: relative; }
+    .dropdown { position: static; }
+    .dropdown-menu { left: 12px; right: 12px; max-width: none; }
+}
+
+/* Annonces */
+.announce { padding: 10px 16px; text-align: center; font-size: 14px; overflow-wrap: anywhere; }
+.announce.info { background: var(--mgr-bg); color: var(--mgr-t); }
+.announce.success { background: var(--ok-bg); color: var(--ok-t); }
+.announce.warning { background: #fef3c7; color: #92400e; }
+:root[data-theme="dark"] .announce.warning { background: #3b2a07; color: #fcd34d; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .announce.warning { background: #3b2a07; color: #fcd34d; }
+}
+
+/* Aperçus admin (remplacent les styles inline bloqués par la CSP) */
+.preview-logo { max-height: 56px; max-width: 200px; }
+.preview-icon { width: 32px; height: 32px; }
+
+
+.project-banner { display: block; width: 100%; aspect-ratio: 4 / 1; object-fit: cover; border-radius: var(--radius); margin-bottom: 14px; background: var(--soft); }
+.card-banner { display: block; width: calc(100% + 36px); margin: -18px -18px 12px; aspect-ratio: 4 / 1; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; background: var(--soft); }
+@media (max-width: 600px) { .card-banner { width: calc(100% + 28px); margin: -14px -14px 10px; } }
+
+.legal h3 { margin-top: 20px; }
+.legal ul { padding-left: 20px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 14px 0; }
+.check input { width: auto; margin-top: 3px; flex: none; }
+.cookie-notice { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; display: flex; gap: 12px; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: 13px; }
+.cookie-notice[hidden] { display: none; }
+.cookie-notice p { margin: 0; }
+
+/* ===== Thèmes saisonniers ===== */
+:root[data-season="halloween"] { --primary: #e67e22; --primary-d: #c96a12; --focus: #f6c28b; }
+:root[data-season="paques"]    { --primary: #8e6bbf; --primary-d: #7655a6; --focus: #d7c5ee; }
+:root[data-season="halloween"] .brand::after { content: "🎃"; }
+:root[data-season="paques"] .brand::after    { content: "🐣"; }
+
+/* Noël : toujours sombre, cartes translucides sur la vidéo */
+:root[data-season="noel"] {
+    color-scheme: dark;
+    --bg: #120b08; --surface: rgba(28, 18, 14, .78); --text: #f5ede6; --muted: #cdbcae;
+    --line: rgba(255, 255, 255, .14); --primary: #c0392b; --primary-d: #a5281b;
+    --danger: #ef4444; --danger-d: #dc2626; --ok: #34d399;
+    --soft: rgba(255, 255, 255, .09); --soft-h: rgba(255, 255, 255, .16);
+    --col: rgba(0, 0, 0, .35); --col-over: rgba(192, 57, 43, .28);
+    --input-bg: rgba(0, 0, 0, .4); --input-line: rgba(255, 255, 255, .28); --focus: rgba(240, 160, 80, .55);
+    --ok-bg: rgba(15, 42, 34, .85); --ok-t: #6ee7b7;
+    --err-bg: rgba(45, 20, 22, .85); --err-t: #fca5a5; --danger-line: #7f1d1d;
+    --mgr-bg: rgba(192, 57, 43, .35); --mgr-t: #ffd9cf;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+:root[data-season="noel"] .brand { color: #ffd9a0 !important; }
+:root[data-season="noel"] .brand::after { content: "🎄"; }
+:root[data-season="noel"] .container a:not(.btn):not(.project-card),
+:root[data-season="noel"] .footer a { color: #ffb4a2; }
+:root[data-season="noel"] .topbar,
+:root[data-season="noel"] .card,
+:root[data-season="noel"] .panel,
+:root[data-season="noel"] .column,
+:root[data-season="noel"] .dropdown-menu {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+/* Vidéo de fond */
+.bg-video { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #120b08; }
+.bg-video img, .bg-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bg-video::after { content: ""; position: absolute; inset: 0; background: rgba(10, 5, 3, .55); }
+

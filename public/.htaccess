@@ -14,7 +14,7 @@
 
     # /page.php devient /page (GET/HEAD seulement, sauf fichiers techniques)
     RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s+\S+\.php([?#]\S*)?\s+HTTP/ [NC]
-    RewriteCond %{REQUEST_URI} !/(chat_api|site_asset|task_image|avatar|debug)\.php$ [NC]
+    RewriteCond %{REQUEST_URI} !/(chat_api|site_asset|task_image|avatar|debug|project_banner)\.php$ [NC]
     RewriteRule ^(.+)\.php$ $1 [R=301,L,QSA]
 
     # /page est servi par page.php, sans redirection

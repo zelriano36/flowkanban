@@ -12,7 +12,7 @@ if (!$img) {
 }
 
 $project = Project::findById((int)$img['project_id']);
-if (!$project || !($project->isMember($uid) || is_admin($uid))) {
+if (!$project || !($project->isMember($uid) || $project->isPublic())) {
     http_response_code(404);
     exit;
 }

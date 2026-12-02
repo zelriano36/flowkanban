@@ -59,3 +59,5 @@ function avatar(?string $name, int $color = 0, string $extra = '', ?int $userId 
     return '<span class="avatar c' . ($color % 8) . $cls . '" title="' . e($name) . '">'
          . e(initials($name)) . '</span>';
 }
+require __DIR__ . '/themes.php';
+maintenance_guard();
