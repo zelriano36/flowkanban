@@ -18,8 +18,7 @@ class Subtask
         );
         $st->execute([$projectId]);
         $out = [];
-        foreach ($st->fetchAll() as $row) {
-            $out[(int)$row['task_id']][] = $row;
+foreach (Crypto::decryptRows($st->fetchAll(), ['title']) as $row) {            $out[(int)$row['task_id']][] = $row;
         }
         return $out;
     }
@@ -33,7 +32,8 @@ class Subtask
              WHERE s.id = ?'
         );
         $st->execute([$id]);
-        return $st->fetch() ?: null;
+        $r = $st->fetch();
+return $r ? Crypto::decryptRow($r, ['title']) : null;
     }
 
     public static function countForTask(int $taskId): int
@@ -49,8 +49,7 @@ class Subtask
             'INSERT INTO subtask (task_id, title, position)
              SELECT ?, ?, COALESCE(MAX(position), 0) + 1 FROM subtask WHERE task_id = ?'
         );
-        $st->execute([$taskId, $title, $taskId]);
-    }
+$st->execute([$taskId, Crypto::encrypt($title), $taskId]);    }
 
     public static function setDone(int $id, bool $done): bool
     {

@@ -14,7 +14,7 @@ class Task
         $st = $pdo->prepare(
             'INSERT INTO task (name, description, project_id, assigned_user_id) VALUES (?, ?, ?, ?)'
         );
-        $st->execute([$name, $description, $projectId, $assignedTo]);
+        $st->execute([Crypto::encrypt($name), Crypto::encrypt($description), $projectId, $assignedTo]);
         return (int)$pdo->lastInsertId();
     }
 
@@ -22,7 +22,9 @@ class Task
     {
         $st = Database::get()->prepare('SELECT * FROM task WHERE id = ?');
         $st->execute([$id]);
-        return $st->fetch() ?: null;
+        $r = $st->fetch();
+return $r ? Crypto::decryptRow($r, ['name', 'description']) : null;
+
     }
 
     public static function listByProject(int $projectId): array
@@ -35,8 +37,7 @@ class Task
              ORDER BY t.created_at ASC'
         );
         $st->execute([$projectId]);
-        return $st->fetchAll();
-    }
+return Crypto::decryptRows($st->fetchAll(), ['name', 'description']);    }
 
     public static function listForUser(int $userId): array
     {
@@ -49,8 +50,7 @@ class Task
              ORDER BY t.created_at DESC'
         );
         $st->execute([$userId]);
-        return $st->fetchAll();
-    }
+return Crypto::decryptRows($st->fetchAll(), ['name', 'description', 'project_name']);    }
 
     // L'assigné doit être membre du projet de la tâche
     public static function assign(int $taskId, ?int $userId): bool

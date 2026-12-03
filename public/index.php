@@ -38,18 +38,18 @@ include __DIR__ . '/../includes/header.php';
     <div class="grid">
         <?php foreach ($projects as $p): ?>
         <a class="card project-card" href="project?id=<?= (int)$p['id'] ?>">
-         <?php if ($b = Project::bannerUrlFor((int)$p['id'])): ?>
-    <img class="card-banner" src="<?= e($b) ?>" alt="" loading="lazy">
-<?php endif; ?>   
-        <h3><?= e($p['name']) ?></h3>
+            <?php if ($b = Project::bannerUrlFor((int)$p['id'])): ?>
+                <img class="card-banner" src="<?= e($b) ?>" alt="" loading="lazy">
+            <?php endif; ?>
+            <h3><?= e($p['name']) ?></h3>
             <p><?= e(mb_strimwidth((string)$p['description'], 0, 90, '…')) ?></p>
             <progress max="<?= max(1, (int)$p['total']) ?>" value="<?= (int)$p['done'] ?>"></progress>
             <p><?= (int)$p['done'] ?>/<?= (int)$p['total'] ?> tâches terminées</p>
             <span class="badge"><?= e($projLabels[$p['status']] ?? $p['status']) ?></span>
             <span class="badge <?= $p['my_role'] === 'manager' ? 'manager' : '' ?>"><?= e($p['my_role']) ?></span>
+            <?php if (($p['visibility'] ?? 'private') === 'public'): ?><span class="badge">Public</span><?php endif; ?>
         </a>
         <?php endforeach; ?>
-        
     </div>
     <?php endif; ?>
 
@@ -67,7 +67,10 @@ include __DIR__ . '/../includes/header.php';
             </li>
             <?php endforeach; ?>
         </ul>
-        <?php if ($publicProjects): ?>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($publicProjects): ?>
     <h2>Projets publics</h2>
     <div class="grid">
         <?php foreach ($publicProjects as $p): ?>
@@ -80,11 +83,10 @@ include __DIR__ . '/../includes/header.php';
             <progress max="<?= max(1, (int)$p['total']) ?>" value="<?= (int)$p['done'] ?>"></progress>
             <p><?= (int)$p['done'] ?>/<?= (int)$p['total'] ?> tâches · par <?= e($p['owner_name']) ?></p>
             <span class="badge">Public</span>
+            <span class="badge">Lecture seule</span>
         </a>
         <?php endforeach; ?>
     </div>
-<?php endif; ?>
-        <?php endif; ?>
-    </div>
+    <?php endif; ?>
 <?php endif; ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

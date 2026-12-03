@@ -26,7 +26,8 @@ class Project
 
     private static function fromRow(array $r): Project
     {
-        return new Project($r['id'], $r['name'], $r['description'], $r['owner_id'], $r['status'], $r['created_at'], $r['visibility'] ?? 'private');
+return new Project($r['id'], Crypto::decrypt($r['name']), Crypto::decrypt($r['description']),
+    $r['owner_id'], $r['status'], $r['created_at'], $r['visibility'] ?? 'private');  
     }
 
     // Crée le projet et ajoute le créateur comme manager (transaction)
@@ -42,8 +43,7 @@ class Project
 
             $manager = ProjectRole::findByName('manager');
             $st = $pdo->prepare('INSERT INTO project_member (user_id, project_id, project_role_id) VALUES (?, ?, ?)');
-            $st->execute([$ownerId, $id, $manager->getId()]);
-
+$st->execute([Crypto::encrypt($name), Crypto::encrypt($description), $ownerId, $visibility]);
             $pdo->commit();
             return self::findById($id);
         } catch (Throwable $e) {
@@ -72,7 +72,7 @@ class Project
                 ORDER BY p.created_at DESC";
         $st = Database::get()->prepare($sql);
         $st->execute([$userId]);
-        return $st->fetchAll();
+return Crypto::decryptRows($st->fetchAll(), ['name', 'description']);
     }
 
     // Projets publics dont l'utilisateur n'est pas membre
@@ -96,7 +96,7 @@ class Project
     {
         $visibility = $visibility === null ? $this->visibility : ($visibility === 'public' ? 'public' : 'private');
         $st = Database::get()->prepare('UPDATE project SET name = ?, description = ?, status = ?, visibility = ? WHERE id = ?');
-        return $st->execute([$name, $description, $status, $visibility, $this->id]);
+$st->execute([Crypto::encrypt($name), Crypto::encrypt($description), $status, $visibility, $this->id]);
     }
 
     public function delete(): bool

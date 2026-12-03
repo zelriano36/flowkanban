@@ -34,3 +34,4 @@ desktop.ini
 .DS_Store
 *.url
 *.lnk
+/secrets/flowproject.key

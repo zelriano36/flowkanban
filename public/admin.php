@@ -16,11 +16,11 @@ $stats = [
     'Tâches terminées' => (int)$pdo->query("SELECT COUNT(*) FROM task WHERE status = 'terminee'")->fetchColumn(),
 ];
 $lastUsers = $pdo->query('SELECT id, name, email, created_at FROM `user` ORDER BY id DESC LIMIT 5')->fetchAll();
-$lastProjects = $pdo->query(
+$lastProjects = Crypto::decryptRows($pdo->query(
     'SELECT p.id, p.name, p.created_at, u.name AS owner_name
      FROM project p JOIN `user` u ON u.id = p.owner_id
      ORDER BY p.id DESC LIMIT 5'
-)->fetchAll();
+)->fetchAll(), ['name']);
 
 $pageTitle = 'Administration';
 include __DIR__ . '/../includes/header.php';

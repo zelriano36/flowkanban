@@ -187,21 +187,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             break;
 
-case 'add_member':
-    if (!$isManager) deny();
-    $who  = trim($_POST['who'] ?? '');
-    $role = ($_POST['role'] ?? '') === 'manager' ? 'manager' : 'membre';
-    if (str_contains($who, '@')) {
-        $target = User::findByEmail($who);
-    } else {
-        $found = User::findByName($who);
-        if (count($found) > 1) { flash('Plusieurs utilisateurs portent ce pseudo : utilisez son email.'); break; }
-        $target = $found[0] ?? null;
-    }
-    if (!$target) flash('Aucun utilisateur trouvé.');
-    elseif ($project->addMember($target->getId(), $role)) flash('Membre ajouté.');
-    else flash('Cet utilisateur est déjà membre.');
-    break;
+        case 'add_member':
+            if (!$isManager) deny();
+            $who  = trim($_POST['who'] ?? '');
+            $role = ($_POST['role'] ?? '') === 'manager' ? 'manager' : 'membre';
+            if (str_contains($who, '@')) {
+                $target = User::findByEmail($who);
+            } else {
+                $found = User::findByName($who);
+                if (count($found) > 1) { flash('Plusieurs utilisateurs portent ce pseudo : utilisez son email.'); break; }
+                $target = $found[0] ?? null;
+            }
+            if (!$target) flash('Aucun utilisateur trouvé.');
+            elseif ($project->addMember($target->getId(), $role)) flash('Membre ajouté.');
+            else flash('Cet utilisateur est déjà membre.');
+            break;
 
         case 'remove_member':
             if (!$isManager) deny();
@@ -222,23 +222,23 @@ case 'add_member':
             break;
 
         case 'update_project':
-    if (!$isManager) deny();
-    $status = in_array($_POST['status'] ?? '', ['en_cours', 'termine', 'archive'], true) ? $_POST['status'] : 'en_cours';
-    $pname = trim($_POST['name'] ?? '');
-    if ($pname === '' || mb_strlen($pname) > 150) { flash('Nom invalide.'); break; }
-    $vis = ($_POST['visibility'] ?? '') === 'public' ? 'public' : 'private';
-    $project->update($pname, trim($_POST['description'] ?? ''), $status, $vis);
-    $msg = 'Projet mis à jour.';
-    if (($_POST['remove_banner'] ?? '') === '1') {
-        $project->removeBanner();
-    }
-    $f = $_FILES['banner'] ?? null;
-    if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-        $err = $project->saveBanner($f);
-        $msg .= $err ? ' Bannière : ' . $err : ' Bannière mise à jour.';
-    }
-    flash($msg);
-    break;
+            if (!$isManager) deny();
+            $status = in_array($_POST['status'] ?? '', ['en_cours', 'termine', 'archive'], true) ? $_POST['status'] : 'en_cours';
+            $pname = trim($_POST['name'] ?? '');
+            if ($pname === '' || mb_strlen($pname) > 150) { flash('Nom invalide.'); break; }
+            $vis = ($_POST['visibility'] ?? '') === 'public' ? 'public' : 'private';
+            $project->update($pname, trim($_POST['description'] ?? ''), $status, $vis);
+            $msg = 'Projet mis à jour.';
+            if (($_POST['remove_banner'] ?? '') === '1') {
+                $project->removeBanner();
+            }
+            $f = $_FILES['banner'] ?? null;
+            if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $err = $project->saveBanner($f);
+                $msg .= $err ? ' Bannière : ' . $err : ' Bannière mise à jour.';
+            }
+            flash($msg);
+            break;
 
         case 'delete_project':
             if (!$isOwner) deny();
@@ -278,7 +278,10 @@ include __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 <div class="project-head">
     <div>
-        <h2><?= e($project->getName()) ?> <span class="badge"><?= e($projLabels[$project->getStatus()] ?? $project->getStatus()) ?><span class="badge"><?= $project->isPublic() ? 'Public' : 'Privé' ?></span></span></h2>
+        <h2><?= e($project->getName()) ?>
+            <span class="badge"><?= e($projLabels[$project->getStatus()] ?? $project->getStatus()) ?></span>
+            <span class="badge"><?= $project->isPublic() ? 'Public' : 'Privé' ?></span>
+        </h2>
         <p><?= e($project->getDescription()) ?></p>
     </div>
     <button type="button" class="secondary only-mobile" data-toggle-side>👥 Membres et liens</button>
@@ -375,12 +378,12 @@ include __DIR__ . '/../includes/header.php';
                                 <?php else: ?>Non assignée<?php endif; ?>
                             </div>
                             <?php if ($canMove): ?>
-<div class="move-btns">
-    <button type="button" class="secondary small" data-move="prev" aria-label="Colonne précédente">◀</button>
-    <button type="button" class="secondary small" data-move="next" aria-label="Colonne suivante">▶</button>
-</div>
-<?php endif; ?>
-                            <?php if ($t['assigned_user_id'] === null): ?>
+                            <div class="move-btns">
+                                <button type="button" class="secondary small" data-move="prev" aria-label="Colonne précédente">◀</button>
+                                <button type="button" class="secondary small" data-move="next" aria-label="Colonne suivante">▶</button>
+                            </div>
+                            <?php endif; ?>
+                            <?php if ($isMember && $t['assigned_user_id'] === null): ?>
                             <form method="post" class="inline">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="claim_task">
@@ -424,7 +427,6 @@ include __DIR__ . '/../includes/header.php';
                 </article><?php endforeach; ?></div>
 
             <?php if ($isManager && $key === 'a_faire'): ?>
-                
             <details class="addcard">
                 <summary>+ Ajouter une tâche</summary>
                 <form method="post">
@@ -456,7 +458,9 @@ include __DIR__ . '/../includes/header.php';
                     <?= avatar($m['name'], (int)$m['avatar_color'], '', (int)$m['id']) ?>
                     <div class="member-info">
                         <div class="member-name"><?= e($m['name']) ?></div>
+                        <?php if ($isMember): ?>
                         <div class="member-mail"><?= e($m['email']) ?></div>
+                        <?php endif; ?>
                     </div>
                     <span class="badge <?= $m['role'] === 'manager' ? 'manager' : '' ?>">
                         <?= $project->isOwner((int)$m['id']) ? 'Créateur' : e($m['role']) ?>
@@ -551,15 +555,15 @@ include __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                     <label for="pvis">Visibilité</label>
-<select id="pvis" name="visibility">
-    <option value="private" <?= !$project->isPublic() ? 'selected' : '' ?>>Privé (membres uniquement)</option>
-    <option value="public" <?= $project->isPublic() ? 'selected' : '' ?>>Public (lecture seule pour les connectés)</option>
-</select>
-<label for="pbanner">Bannière (JPG, PNG ou WebP, 5 Mo maximum)</label>
-<?php if ($project->hasBanner()): ?>
-    <label><input type="checkbox" name="remove_banner" value="1"> Supprimer la bannière</label>
-<?php endif; ?>
-<input type="file" id="pbanner" name="banner" accept="image/png,image/jpeg,image/webp">
+                    <select id="pvis" name="visibility">
+                        <option value="private" <?= !$project->isPublic() ? 'selected' : '' ?>>Privé (membres uniquement)</option>
+                        <option value="public" <?= $project->isPublic() ? 'selected' : '' ?>>Public (lecture seule pour les connectés)</option>
+                    </select>
+                    <label for="pbanner">Bannière (JPG, PNG ou WebP, 5 Mo maximum)</label>
+                    <?php if ($project->hasBanner()): ?>
+                        <label><input type="checkbox" name="remove_banner" value="1"> Supprimer la bannière</label>
+                    <?php endif; ?>
+                    <input type="file" id="pbanner" name="banner" accept="image/png,image/jpeg,image/webp">
                     <p><button type="submit" class="small">Enregistrer</button></p>
                 </form>
                 <?php if ($isOwner): ?>
@@ -573,7 +577,7 @@ include __DIR__ . '/../includes/header.php';
         </details>
         <?php endif; ?>
 
-        <?php if (!$isOwner): ?>
+        <?php if ($isMember && !$isOwner): ?>
         <form method="post" data-confirm="Quitter ce projet ?">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="leave_project">
@@ -583,6 +587,7 @@ include __DIR__ . '/../includes/header.php';
     </aside>
 </div>
 <div class="overlay" id="overlay"></div>
+<?php if ($isMember): ?>
 <section class="chat" id="chat" data-project-id="<?= $pid ?>">
     <h3>💬 Discussion</h3>
     <div class="chat-list" id="chat-list" aria-live="polite"></div>
@@ -593,6 +598,7 @@ include __DIR__ . '/../includes/header.php';
         <button type="submit">Envoyer</button>
     </form>
 </section>
+<?php endif; ?>
 <script src="assets/js/chat.js?v=<?= filemtime(__DIR__ . '/assets/js/chat.js') ?>" defer></script>
 <script src="assets/js/live.js?v=<?= filemtime(__DIR__ . '/assets/js/live.js') ?>" defer></script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

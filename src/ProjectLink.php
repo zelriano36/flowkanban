@@ -14,14 +14,15 @@ class ProjectLink
              FROM project_link WHERE project_id = ? ORDER BY id'
         );
         $st->execute([$projectId]);
-        return $st->fetchAll();
+return Crypto::decryptRows($st->fetchAll(), ['title', 'url']);
     }
 
     public static function find(int $id): ?array
     {
         $st = Database::get()->prepare('SELECT * FROM project_link WHERE id = ?');
         $st->execute([$id]);
-        return $st->fetch() ?: null;
+        $r = $st->fetch();
+return $r ? Crypto::decryptRow($r, ['title', 'url']) : null;
     }
 
     public static function countForProject(int $projectId): int
@@ -36,7 +37,7 @@ class ProjectLink
         $st = Database::get()->prepare(
             'INSERT INTO project_link (project_id, title, url, created_by) VALUES (?, ?, ?, ?)'
         );
-        $st->execute([$projectId, $title, $url, $userId]);
+$st->execute([$projectId, Crypto::encrypt($title), Crypto::encrypt($url), $userId]);
     }
 
     public static function delete(int $id): void

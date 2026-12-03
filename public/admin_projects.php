@@ -53,11 +53,13 @@ $st = $pdo->prepare(
             (SELECT COUNT(*) FROM task t WHERE t.project_id = p.id AND t.status = 'terminee') AS done,
             EXISTS(SELECT 1 FROM project_member pm WHERE pm.project_id = p.id AND pm.user_id = ?) AS is_member
      FROM project p JOIN `user` u ON u.id = p.owner_id
-     WHERE p.name LIKE ?
      ORDER BY p.created_at DESC"
 );
-$st->execute([$me, '%' . $q . '%']);
-$projects = $st->fetchAll();
+$st->execute([$me]);
+$projects = Crypto::decryptRows($st->fetchAll(), ['name']);
+if ($q !== '') {
+    $projects = array_values(array_filter($projects, fn($p) => mb_stripos($p['name'], $q) !== false));
+}
 
 $pageTitle = 'Projets';
 include __DIR__ . '/../includes/header.php';

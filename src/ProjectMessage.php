@@ -20,29 +20,26 @@ class ProjectMessage
     {
         $st = self::db()->prepare(self::SELECT . ' WHERE m.project_id = ? ORDER BY m.id DESC LIMIT ' . (int)$limit);
         $st->execute([$pid]);
-        return array_reverse($st->fetchAll(PDO::FETCH_ASSOC));
-    }
+return Crypto::decryptRows(array_reverse($st->fetchAll(PDO::FETCH_ASSOC)), ['body']);    }
 
     public static function after(int $pid, int $afterId): array
     {
         $st = self::db()->prepare(self::SELECT . ' WHERE m.project_id = ? AND m.id > ? ORDER BY m.id ASC LIMIT 200');
         $st->execute([$pid, $afterId]);
-        return $st->fetchAll(PDO::FETCH_ASSOC);
-    }
+return Crypto::decryptRows($st->fetchAll(PDO::FETCH_ASSOC), ['body']);    }
 
     public static function find(int $id): ?array
     {
         $st = self::db()->prepare(self::SELECT . ' WHERE m.id = ?');
         $st->execute([$id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
-        return $r ?: null;
-    }
+return $r ? Crypto::decryptRow($r, ['body']) : null;    }
 
     public static function create(int $pid, int $uid, string $body): int
     {
         $db = self::db();
         $db->prepare('INSERT INTO project_message (project_id, user_id, body) VALUES (?, ?, ?)')
-           ->execute([$pid, $uid, $body]);
+->execute([$pid, $uid, Crypto::encrypt($body)]);
         return (int)$db->lastInsertId();
     }
 
